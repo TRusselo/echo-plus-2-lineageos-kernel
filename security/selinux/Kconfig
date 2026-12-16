@@ -65,6 +65,15 @@ config SECURITY_SELINUX_DEVELOP
 	  can interactively toggle the kernel between enforcing mode and
 	  permissive mode (if permitted by the policy) via /selinux/enforce.
 
+config SECURITY_SELINUX_TEST_PERMISSIVE
+	bool "Keep SELinux permissive (test kernels only)"
+	depends on SECURITY_SELINUX_DEVELOP
+	default n
+	help
+	  Writes that would switch SELinux to enforcing mode are accepted
+	  but leave it permissive. For bring-up kernels where the ramdisk
+	  files are not labelled. Never enable this on a kernel for daily use.
+
 config SECURITY_SELINUX_AVC_STATS
 	bool "NSA SELinux AVC Statistics"
 	depends on SECURITY_SELINUX
