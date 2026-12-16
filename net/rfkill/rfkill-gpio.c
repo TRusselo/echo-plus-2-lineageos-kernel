@@ -26,6 +26,7 @@
 #include <linux/slab.h>
 #include <linux/acpi.h>
 #include <linux/gpio/consumer.h>
+#include <linux/of.h>
 
 #include <linux/rfkill-gpio.h>
 
@@ -93,6 +94,7 @@ static int rfkill_gpio_probe(struct platform_device *pdev)
 	struct rfkill_gpio_platform_data *pdata = pdev->dev.platform_data;
 	struct rfkill_gpio_data *rfkill;
 	struct gpio_desc *gpio;
+	bool default_on = false;
 	int ret;
 
 	rfkill = devm_kzalloc(&pdev->dev, sizeof(*rfkill), GFP_KERNEL);
@@ -106,6 +108,18 @@ static int rfkill_gpio_probe(struct platform_device *pdev)
 	} else if (pdata) {
 		rfkill->name = pdata->name;
 		rfkill->type = pdata->type;
+	} else if (pdev->dev.of_node) {
+		/* Amazon device trees (lidar Zigbee radio): rfkill-name, rfkill-type
+		 * and default-state, where 1 means unblocked (GPIO driven high). */
+		u32 value;
+
+		if (of_property_read_string(pdev->dev.of_node, "rfkill-name",
+					    &rfkill->name))
+			return -EINVAL;
+		if (!of_property_read_u32(pdev->dev.of_node, "rfkill-type", &value))
+			rfkill->type = value;
+		if (!of_property_read_u32(pdev->dev.of_node, "default-state", &value))
+			default_on = value != 0;
 	} else {
 		return -ENODEV;
 	}
@@ -137,6 +151,12 @@ static int rfkill_gpio_probe(struct platform_device *pdev)
 					  rfkill);
 	if (!rfkill->rfkill_dev)
 		return -ENOMEM;
+
+	if (pdev->dev.of_node) {
+		rfkill_init_sw_state(rfkill->rfkill_dev, !default_on);
+		gpiod_set_value_cansleep(rfkill->reset_gpio, default_on);
+		gpiod_set_value_cansleep(rfkill->shutdown_gpio, default_on);
+	}
 
 	ret = rfkill_register(rfkill->rfkill_dev);
 	if (ret < 0)
@@ -174,12 +194,19 @@ static const struct acpi_device_id rfkill_acpi_match[] = {
 MODULE_DEVICE_TABLE(acpi, rfkill_acpi_match);
 #endif
 
+static const struct of_device_id rfkill_of_match[] = {
+	{ .compatible = "rfkill-gpio", },
+	{ },
+};
+MODULE_DEVICE_TABLE(of, rfkill_of_match);
+
 static struct platform_driver rfkill_gpio_driver = {
 	.probe = rfkill_gpio_probe,
 	.remove = rfkill_gpio_remove,
 	.driver = {
 		.name = "rfkill_gpio",
 		.acpi_match_table = ACPI_PTR(rfkill_acpi_match),
+		.of_match_table = rfkill_of_match,
 	},
 };
 
