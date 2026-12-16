@@ -1,0 +1,9 @@
+# Echo Plus 2nd gen (lidar) on top of lineage_donut_defconfig.
+# The TSL2540 and zigbee_pti sources are not in the donut source release (only their
+# Makefile entries), so they stay off until Amazon's lidar source release is checked.
+# Zigbee radio: its data link is UART 1; the reset and SWD clock lines are rfkill-gpio.
+CONFIG_RFKILL_GPIO=y
+# MCP4631 digital potentiometer on the playback path.
+CONFIG_IIO=y
+CONFIG_MCP4531=y
+CONFIG_SND_SOC_TLV320AIC31XX=y

@@ -66,7 +66,8 @@ static void privacy_input_event_work_func(struct work_struct *work)
 
 static void button_input_event_work_func(struct work_struct *work)
 {
-	bool value;
+	/* int, not bool: gpio_get_value_cansleep() returns a negative errno on failure. */
+	int value;
 	struct privacy_input_event *input =
 		container_of(work, struct privacy_input_event, work.work);
 
