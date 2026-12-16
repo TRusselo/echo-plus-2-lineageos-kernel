@@ -92,6 +92,8 @@ struct aic32x4_priv {
 	u16 unmuted;
 	bool ignore_ramp;
 	bool mfp_amp_muted;
+	/* The amp was muted by the stream stopping, not by user space. */
+	bool mfp_stream_muted;
 	bool mfp4_mux;
 	u32 rate_divs_index;
 	u16 startup_delay;
@@ -352,6 +354,7 @@ static int aic32x4_apply_mute(struct snd_soc_codec *codec, int mute)
 			snd_soc_write(codec, aic32x4->mute_gpiomfp_ctl_reg,
 				aic32x4->mute_gpiomfp_ctl_cmd|MFP_GPIO_HI);
 			aic32x4->mfp_amp_muted = true;
+			aic32x4->mfp_stream_muted = true;
 		}
 		snd_soc_write(codec, AIC32X4_DACMUTE,
 			unmute_state | AIC32X4_MUTEON);
@@ -390,6 +393,20 @@ static int aic32x4_apply_mute(struct snd_soc_codec *codec, int mute)
 
 		/* Unnmute required number of channels */
 		snd_soc_write(codec, AIC32X4_DACMUTE, unmute_state);
+
+		/*
+		 * Undo the amp mute the last stream stop applied, after the
+		 * DAC is unmuted. Without this the amp stays muted from the
+		 * second stream on unless user space unmutes it every time.
+		 * A mute user space set through "MFP Gpio Mute" stays.
+		 */
+		if (aic32x4->mfp_stream_muted &&
+		    aic32x4->mute_gpiomfp_ctl_reg) {
+			snd_soc_write(codec, aic32x4->mute_gpiomfp_ctl_reg,
+				aic32x4->mute_gpiomfp_ctl_cmd);
+			aic32x4->mfp_amp_muted = false;
+			aic32x4->mfp_stream_muted = false;
+		}
 	}
 	/* Store device current status */
 	aic32x4->unmuted = !mute;
@@ -510,6 +527,7 @@ static int set_mfp_mute_enable(struct snd_kcontrol *kcontrol,
 	if (!aic32x4->mute_gpiomfp_ctl_reg)
 		return -EINVAL;
 
+	aic32x4->mfp_stream_muted = false;
 	if (ucontrol->value.enumerated.item[0]) {
 		/* Mute AMP connected to MFP */
 		snd_soc_write(codec, aic32x4->mute_gpiomfp_ctl_reg,
