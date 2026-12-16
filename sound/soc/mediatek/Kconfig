@@ -130,6 +130,18 @@ config SND_SOC_MT8516_abc123_MACH
 	  Select Y if you have such device.
 	  If unsure select "N".
 
+config SND_SOC_MT8516_LIDAR_MACH
+	tristate "ASoC Audio driver for MT8516 lidar board (Echo Plus 2nd gen)"
+	depends on MACH_MT8167
+	select SND_SOC_MT8167
+	select SND_SOC_BT_SCO
+	select SND_SOC_TLV320AIC32X4
+	select SND_SOC_TLV320AIC3101
+	help
+	  Machine driver for the Echo Plus 2nd gen (lidar): TDM capture
+	  from four TLV320AIC3101 ADCs and I2S playback through a
+	  TLV320AIC3204. Say Y if you have such a device.
+
 config SND_SOC_MT8516_OCTAVE_MACH
 	tristate "ASoC Audio driver for MT8516 OCTAVE board"
 	depends on MACH_MT8167
