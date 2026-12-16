@@ -1,0 +1,3 @@
+# Test boots only: always run the boot image's ramdisk, even when LK passes
+# skip_initramfs for a normal A/B boot. Not for a normal lidar kernel.
+CONFIG_INITRAMFS_IGNORE_SKIP_FLAG=y
