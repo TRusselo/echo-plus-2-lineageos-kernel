@@ -1,6 +1,6 @@
 # Echo Plus 2nd gen (lidar) on top of lineage_donut_defconfig.
-# The TSL2540 and zigbee_pti sources are not in the donut source release (only their
-# Makefile entries), so they stay off until Amazon's lidar source release is checked.
+# zigbee_pti's source is not in the donut source release (only its Makefile entry),
+# so it stays off; it is the radio's packet trace, not needed to use the radio.
 # Zigbee radio: its data link is UART 2 (ttyMT2); the reset and SWD clock lines are rfkill-gpio.
 CONFIG_RFKILL_GPIO=y
 # MCP4631 digital potentiometer on the playback path.
@@ -9,3 +9,17 @@ CONFIG_MCP4531=y
 CONFIG_SND_SOC_TLV320AIC31XX=y
 # Sound card: rebuilt lidar machine driver (sound/soc/mediatek/mt8167/lidar.c).
 CONFIG_SND_SOC_MT8516_LIDAR_MACH=y
+# TSL2540 ambient light sensor (0-0039): our IIO driver, drivers/iio/light/tsl2540.c.
+CONFIG_TSL2540=y
+# Kernel Bluetooth stack. Android talks to the MT7668 over /dev/stpbt; this
+# gives hci0 through btbridge (stpbt <-> vhci) for tests and plain Linux.
+CONFIG_BT=y
+CONFIG_BT_BREDR=y
+CONFIG_BT_LE=y
+CONFIG_BT_RFCOMM=y
+CONFIG_BT_RFCOMM_TTY=y
+CONFIG_BT_HIDP=y
+CONFIG_BT_HCIVHCI=y
+CONFIG_CRYPTO_CMAC=y
+CONFIG_CRYPTO_USER_API_HASH=y
+CONFIG_CRYPTO_USER_API_SKCIPHER=y
