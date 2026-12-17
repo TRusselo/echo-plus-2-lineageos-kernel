@@ -10,6 +10,7 @@
 # Output in OUT/dist: Image.gz, modules/*.ko, config, System.map,
 # kernel.release and SHA256SUMS.
 set -euo pipefail
+export LC_ALL=C
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
 OUT=$ROOT/out

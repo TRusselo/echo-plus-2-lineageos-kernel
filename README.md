@@ -71,9 +71,11 @@ Options:
   (adds `lidar-ramdisk-test.fragment`)
 
 Output in `out/dist`: `Image.gz`, `modules/*.ko`, `config`, `System.map`,
-`kernel.release` and `SHA256SUMS`. Build stamps come from the commit, so the
-same commit builds the same kernel. The build stops if any line of a config
-fragment does not survive `olddefconfig`.
+`kernel.release` and `SHA256SUMS`. The build time and host in the kernel
+come from the commit, not the build machine. Builds are not byte-identical
+across machines: the kernel embeds source paths, and GCC 4.9 cannot remap
+them. The build stops if any line of a config fragment does not survive
+`olddefconfig`.
 
 ## Releases
 
