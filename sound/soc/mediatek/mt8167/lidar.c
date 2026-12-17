@@ -8,7 +8,9 @@
  *  - TDM capture from the four TLV320AIC3101 ADCs (0-0018..0-001b). The
  *    ADCs run straight from the 4.096 MHz TDM bit clock.
  *  - DL1 playback and VUL capture on the TLV320AIC3204 (2-0018) over I2S,
- *    with the codec as clock slave and a 24.576 MHz MCLK.
+ *    with the codec as clock slave. The SoC sends MCLK = 512 x fs
+ *    (mediatek,i2s-1-2-mclk-in-double-rate): 24.576 MHz at 48 kHz,
+ *    22.5792 MHz at 44.1 kHz.
  *  - "Ext_Speaker_Amp_Switch" drives the speaker amp enable (GPIO 105)
  *    through the "extamp-on" and "extamp-off" pin states. The amp starts
  *    off; user space turns it on, as on stock.
@@ -28,7 +30,7 @@
 #include "../../codecs/tlv320aic3101.h"
 
 #define LIDAR_ADC_BCLK		4096000
-#define LIDAR_DAC_MCLK		24576000
+#define LIDAR_DAC_MCLK_PER_FS	512
 
 enum lidar_pin_state {
 	PIN_STATE_DEFAULT = 0,
@@ -184,7 +186,7 @@ static struct snd_soc_ops tlv3101_machine_ops = {
 	.hw_params = tlv3101_hw_params,
 };
 
-/* I2S to the AIC3204 DAC: codec is clock slave, MCLK 24.576 MHz. */
+/* I2S to the AIC3204 DAC: codec is clock slave, MCLK 512 x fs. */
 static int tlv32x4_hw_params(struct snd_pcm_substream *substream,
 			     struct snd_pcm_hw_params *params)
 {
@@ -198,7 +200,8 @@ static int tlv32x4_hw_params(struct snd_pcm_substream *substream,
 		dev_err(rtd->card->dev, "failed to set fmt for %s\n",
 			codec_dai->name);
 
-	ret = snd_soc_dai_set_sysclk(codec_dai, 0, LIDAR_DAC_MCLK,
+	ret = snd_soc_dai_set_sysclk(codec_dai, 0,
+				     params_rate(params) * LIDAR_DAC_MCLK_PER_FS,
 				     SND_SOC_CLOCK_OUT);
 	if (ret)
 		dev_err(rtd->card->dev, "failed to set sysclk for %s\n",

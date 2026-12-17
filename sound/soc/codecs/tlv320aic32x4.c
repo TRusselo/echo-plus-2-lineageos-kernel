@@ -749,6 +749,13 @@ static const struct aic32x4_rate_divs aic32x4_divs[] = {
 	{AIC32X4_FREQ_24576000, 48000, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
 	{AIC32X4_FREQ_24576000,  8000, 0, 0,    0, 512, 2, 3, 128, 1, 4, 0},
 	{AIC32X4_FREQ_24576000, 16000, 0, 0,    0, 256, 2, 3, 128, 1, 4, 0},
+	/* MCLK = 512 x fs, PLL off: CODEC_CLKIN / (1 x 4 x 128) = fs */
+	{AIC32X4_FREQ_4096000,   8000, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
+	{AIC32X4_FREQ_5644800,  11025, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
+	{AIC32X4_FREQ_8192000,  16000, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
+	{AIC32X4_FREQ_11289600, 22050, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
+	{AIC32X4_FREQ_16384000, 32000, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
+	{AIC32X4_FREQ_22579200, 44100, 0, 0,    0, 128, 1, 4, 128, 1, 4, 0},
 	{AIC32X4_FREQ_25000000, 48000, 2, 7, 8643, 128, 8, 2, 64, 8, 4, 4},
 	/* BCLK Interface */
 	{AIC32X4_FREQ_1536000,  48000, 1, 4,    0, 128, 1, 1, 128, 1, 1, 1},
@@ -917,6 +924,12 @@ static int aic32x4_set_dai_sysclk(struct snd_soc_dai *codec_dai,
 	case AIC32X4_FREQ_24576000:
 	case AIC32X4_FREQ_25000000:
 	case AIC32X4_FREQ_1536000:
+	case AIC32X4_FREQ_4096000:
+	case AIC32X4_FREQ_5644800:
+	case AIC32X4_FREQ_8192000:
+	case AIC32X4_FREQ_11289600:
+	case AIC32X4_FREQ_16384000:
+	case AIC32X4_FREQ_22579200:
 		aic32x4->sysclk = freq;
 		return 0;
 	}
