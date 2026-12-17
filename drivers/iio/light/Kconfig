@@ -290,6 +290,16 @@ config SENSORS_TSL2563
 	 This driver can also be built as a module.  If so, the module
 	 will be called tsl2563.
 
+config TSL2540
+	tristate "ams TSL2540 ambient light sensor"
+	depends on I2C
+	help
+	 Say Y here if you want to build a driver for the ams TSL2540
+	 ambient light sensor (visible and IR channels, lux output).
+
+	 To compile this driver as a module, choose M here: the
+	 module will be called tsl2540.
+
 config TSL4531
 	tristate "TAOS TSL4531 ambient light sensors"
 	depends on I2C
